@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfcfa">
+<title>Для тебя</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -4 64 64'%3E%3Cpath d='M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z' fill='%23fff' stroke='%23627a6c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alice&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fbfcfa;
+    --graphite:#44514d;
+    --pencil:#7d8c86;
+    --leaf:#8aa78f;
+    --leaf-deep:#5d7b69;
+    --mist:#bcd2d8;
+    --glow:#efd08a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--paper)}
+  body{
+    color:var(--graphite);
+    font-family:"Alice",Georgia,serif;
+    font-size:18px;
+    line-height:1.7;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* бумажное зерно */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.22;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .57 0 0 0 0 .54 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .stage{
+    min-height:100vh;min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px 8px calc(20px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  h1,.script{font-family:"Marck Script","Segoe Script",cursive;font-weight:400}
+  .invite{font-family:"Marck Script","Segoe Script",cursive;font-size:clamp(28px,8.4vw,36px);line-height:1.25;padding:0 16px;text-wrap:balance}
+  #flower{display:block;width:min(100%,440px);height:auto;max-height:72vh;max-height:72svh;overflow:visible;margin:6px auto;touch-action:manipulation}
+  .hint{min-height:1.7em;font-size:17px;transition:opacity .35s}
+  .hint.fade{opacity:0}
+
+  /* колокольчики */
+  .bell{cursor:pointer;outline:none}
+  .bell .swing{transform-box:view-box}
+  .bell .halo{opacity:0;transition:opacity .9s ease}
+  .bell .warm{opacity:0;transition:opacity .9s ease}
+  .bell.lit .halo{opacity:1}
+  .bell.lit .warm{opacity:.75}
+  .bell .focus{fill:none;stroke:var(--leaf-deep);stroke-width:1.5;stroke-dasharray:3 5;opacity:0}
+  .bell:focus-visible .focus{opacity:1}
+  .bell.ring .swing{animation:ring 1.5s ease-out}
+  .bell.call .swing{animation:call 3.2s ease-in-out infinite}
+  @keyframes ring{
+    0%{transform:rotate(0)}12%{transform:rotate(15deg)}28%{transform:rotate(-11deg)}
+    46%{transform:rotate(7deg)}64%{transform:rotate(-4deg)}82%{transform:rotate(2deg)}100%{transform:rotate(0)}
+  }
+  @keyframes call{
+    0%,55%,100%{transform:rotate(0)}65%{transform:rotate(9deg)}75%{transform:rotate(-7deg)}85%{transform:rotate(3deg)}
+  }
+
+  .sound{
+    position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:10;
+    width:44px;height:44px;border-radius:50%;border:1px solid #d5ded9;background:rgba(255,255,255,.85);
+    color:var(--graphite);cursor:pointer;display:grid;place-items:center;
+  }
+  .sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sound .off{display:none}
+  .sound[aria-pressed="false"] .on{display:none}
+  .sound[aria-pressed="false"] .off{display:inline}
+
+  /* письмо */
+  .letter{max-width:34rem;margin:0 auto;padding:40px 28px 24px;text-align:center}
+  .letter h1{font-size:clamp(36px,10.5vw,52px);line-height:1.18;margin-bottom:26px;text-wrap:balance}
+  .letter p{margin-bottom:18px;text-wrap:pretty}
+  .sign{position:relative;margin-top:30px;min-height:70px;font-size:28px}
+  .petal{position:absolute;left:50%;top:26px;width:30px;height:32px;margin-left:46px;opacity:0}
+  .letter.shown .petal{animation:fall 5.5s .9s cubic-bezier(.35,.1,.35,1) forwards}
+  @keyframes fall{
+    0%{opacity:0;transform:translate(-70px,-300px) rotate(-60deg)}
+    15%{opacity:1}
+    35%{transform:translate(24px,-205px) rotate(25deg)}
+    60%{transform:translate(-30px,-110px) rotate(-18deg)}
+    82%{transform:translate(12px,-34px) rotate(52deg)}
+    100%{opacity:1;transform:translate(0,0) rotate(34deg)}
+  }
+
+  /* маленькая открытка */
+  .mini{
+    position:relative;width:min(300px,82%);margin:34px auto 0;padding:34px 24px 26px;
+    background:#fff;border-radius:3px 5px 4px 6px;
+    box-shadow:0 1px 2px rgba(68,81,77,.12),0 14px 30px -14px rgba(68,81,77,.38);
+    transform:rotate(-2.2deg);
+  }
+  .mini::before{content:"";position:absolute;inset:8px;border:1px solid #d9e4de;border-radius:3px;pointer-events:none}
+  .mini svg{position:absolute;top:-22px;left:50%;width:62px;height:48px;margin-left:-31px}
+  .mini .script{font-size:29px;line-height:1.35;margin:0;text-wrap:balance}
+
+  .again{
+    display:inline-block;margin:44px auto 10px;padding:11px 22px;min-height:44px;
+    font:inherit;font-size:16px;color:var(--graphite);
+    background:#fff;border:1px solid #c9d6cf;border-radius:30px;cursor:pointer;
+  }
+  .again:focus-visible,.sound:focus-visible{outline:2px solid var(--leaf-deep);outline-offset:3px}
+  footer{text-align:center;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+
+  .after{opacity:0;transition:opacity 1.6s ease}
+  .after.shown{opacity:1}
+  [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .bell.ring .swing,.bell.call .swing{animation:none}
+    .bell.call .halo{opacity:.55}
+    .letter.shown .petal{animation:none;opacity:1;transform:rotate(34deg)}
+    .after,.hint{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<button class="sound" type="button" aria-pressed="true" aria-label="Звук">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+    <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+    <path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+  </svg>
+</button>
+
+<main>
+  <section class="stage">
+    <p class="invite">У этих цветов есть голос</p>
+
+    <svg id="flower" viewBox="0 0 360 510" role="group" aria-label="Веточка ландыша с шестью колокольчиками">
+      <defs>
+        <filter id="wash" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="4" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation="2.2"/>
+        </filter>
+        <filter id="edge" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#b9cdb4"/><stop offset=".55" stop-color="#86a58c"/><stop offset="1" stop-color="#5f7f6c"/>
+        </linearGradient>
+        <linearGradient id="leafB" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c9d8bd"/><stop offset=".5" stop-color="#9bb69a"/><stop offset="1" stop-color="#668773"/>
+        </linearGradient>
+        <linearGradient id="petalFill" x1="0" y1="0" x2="1" y2=".7">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe9e6"/>
+        </linearGradient>
+        <radialGradient id="halo">
+          <stop offset="0" stop-color="#f3d58e" stop-opacity=".95"/>
+          <stop offset=".45" stop-color="#f5dfa8" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#f8ecca" stop-opacity="0"/>
+        </radialGradient>
+        <path id="bellShape" d="M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z"/>
+      </defs>
+
+      <!-- акварельное пятно, на котором читается белый -->
+      <g filter="url(#wash)" aria-hidden="true">
+        <ellipse cx="196" cy="210" rx="150" ry="158" fill="#bcd2d8" opacity=".46"/>
+        <ellipse cx="126" cy="150" rx="86" ry="92" fill="#a9c6d1" opacity=".30"/>
+        <ellipse cx="252" cy="248" rx="96" ry="86" fill="#c3d6c4" opacity=".44"/>
+        <ellipse cx="160" cy="360" rx="104" ry="84" fill="#cfdecb" opacity=".34"/>
+        <ellipse cx="262" cy="132" rx="62" ry="52" fill="#f1e2b8" opacity=".30"/>
+      </g>
+
+      <!-- листья -->
+      <g filter="url(#edge)" aria-hidden="true">
+        <path d="M158 506C76 452 22 344 34 196C98 262 168 372 166 506Z" fill="url(#leafA)" opacity=".88"/>
+        <path d="M164 506C176 424 236 350 342 306C336 404 266 482 172 508Z" fill="url(#leafB)" opacity=".86"/>
+        <g fill="none" stroke="#f4f8ef" stroke-width="1" opacity=".65" stroke-linecap="round">
+          <path d="M160 500C116 424 68 326 43 222"/>
+          <path d="M156 494C108 440 66 378 48 300"/>
+          <path d="M162 482C134 396 98 322 60 254"/>
+          <path d="M170 503C206 438 262 372 332 318"/>
+          <path d="M176 503C232 470 294 420 328 358"/>
+          <path d="M170 488C190 428 236 378 292 340"/>
+        </g>
+        <g fill="none" stroke="#50705e" stroke-width=".9" opacity=".55">
+          <path d="M158 506C76 452 22 344 34 196"/>
+          <path d="M342 306C336 404 266 482 172 508"/>
+        </g>
+      </g>
+
+      <!-- стебель и цветоножки -->
+      <g fill="none" stroke="#5d7b69" stroke-linecap="round" aria-hidden="true">
+        <path d="M165 508C150 360 70 190 130 100C185 25 300 70 322 215" stroke-width="4"/>
+        <path d="M162 500C147 362 74 196 129 108" stroke="#9db59f" stroke-width="1.1"/>
+        <g stroke-width="2">
+          <path d="M108 178Q82 174 82 205"/>
+          <path d="M150 78Q144 98 145 130"/>
+          <path d="M203 63Q172 120 172 238"/>
+          <path d="M233 69Q234 90 232 125"/>
+          <path d="M283 112Q266 160 268 222"/>
+          <path d="M322 213Q324 232 322 262"/>
+        </g>
+        <path d="M130 100Q108 82 100 94M262 85Q286 74 298 86" stroke-width="1.6"/>
+      </g>
+      <g fill="#fff" stroke="#7d8c86" stroke-width=".9" aria-hidden="true">
+        <ellipse cx="99" cy="101" rx="6.5" ry="8" transform="rotate(24 99 101)"/>
+        <ellipse cx="300" cy="94" rx="7" ry="9" transform="rotate(-26 300 94)"/>
+      </g>
+
+      <!-- колокольчики: data-x/y — точка подвеса, data-note — частота ноты -->
+      <g id="bells">
+        <g class="bell" data-x="82"  data-y="205" data-note="523.25"  data-label="Первый колокольчик"></g>
+        <g class="bell" data-x="145" data-y="130" data-note="587.33"  data-label="Второй колокольчик"></g>
+        <g class="bell" data-x="172" data-y="238" data-note="659.25"  data-label="Третий колокольчик"></g>
+        <g class="bell" data-x="232" data-y="125" data-note="783.99"  data-label="Четвёртый колокольчик"></g>
+        <g class="bell" data-x="268" data-y="222" data-note="880.00"  data-label="Пятый колокольчик"></g>
+        <g class="bell" data-x="322" data-y="262" data-note="1046.50" data-label="Шестой колокольчик"></g>
+      </g>
+    </svg>
+
+    <p class="hint" aria-live="polite">Коснись колокольчика</p>
+  </section>
+
+  <div class="after" id="after" hidden>
+    <article class="letter" id="letter">
+      <h1 id="title" tabindex="-1">Поздравляю с&nbsp;выступлением!</h1>
+      <div id="body"></div>
+      <div class="sign">
+        <span class="script" id="sign"></span>
+        <svg class="petal" viewBox="-32 -2 64 56" aria-hidden="true">
+          <path d="M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z" fill="#eef4f0" stroke="#62756c" stroke-width="2.6"/>
+        </svg>
+      </div>
+
+      <aside class="mini" id="mini">
+        <svg viewBox="0 0 62 48" aria-hidden="true">
+          <path d="M6 44C12 22 30 8 56 14" fill="none" stroke="#5d7b69" stroke-width="1.8" stroke-linecap="round"/>
+          <g fill="#fff" stroke="#6f827a" stroke-width="2.4">
+            <g transform="translate(20 23) scale(.34)"><path d="M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z"/></g>
+            <g transform="translate(36 14) scale(.34)"><path d="M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z"/></g>
+            <g transform="translate(52 14) scale(.28)"><path d="M0 0C14 1 22 12 22 28C22 34 25 39 29 41Q22 46 17 40Q13 49 6 43Q0 51-6 43Q-13 49-17 40Q-22 46-29 41C-25 39-22 34-22 28C-22 12-14 1 0 0Z"/></g>
+          </g>
+        </svg>
+        <p class="script" id="miniText"></p>
+      </aside>
+    </article>
+    <footer><button class="again" type="button" id="again">Послушать ещё раз</button></footer>
+  </div>
+</main>
+
+<script>
+/* ============ НАСТРОЙКИ: всё, что можно менять ============ */
+const CARD = {
+  name: "",          // имя в заголовке, например "Аня"; пусто — без имени
+  text: [
+    "Выйти и спеть перед людьми — это правда круто.",
+    "Пусть таких выступлений будет ещё много!"
+  ],
+  signature: "",     // подпись, например "— Роман"
+  showMiniCard: true, // false — убрать маленькую открытку
+  miniText: "Ты большая молодец, у тебя всё получится!"
+};
+/* ========================================================== */
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (CARD.name) $("#title").textContent = CARD.name + ", поздравляю с выступлением!";
+CARD.text.forEach(t => { const p = document.createElement("p"); p.textContent = t; $("#body").appendChild(p); });
+$("#sign").textContent = CARD.signature;
+$("#miniText").textContent = CARD.miniText;
+if (!CARD.showMiniCard) $("#mini").remove();
+
+/* --- звук: синтезируется в браузере, файлов нет --- */
+let ctx, master, soundOn = true;
+function audio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!ctx){
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = .55;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state !== "running") ctx.resume();
+  return ctx;
+}
+function tone(freq, delay = 0, length = 2.2, volume = .26){
+  if (!soundOn || !audio()) return;
+  const t = ctx.currentTime + delay + .02;
+  [[1, 1], [2.01, .22], [3.02, .07]].forEach(([mult, level]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * level, t + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t + length / mult);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + length / mult + .05);
+  });
+}
+
+/* --- колокольчики --- */
+const bells = [...document.querySelectorAll(".bell")];
+
+function el(tag, attrs){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+bells.forEach(b => {
+  const x = +b.dataset.x, y = +b.dataset.y;
+  b.setAttribute("role", "button");
+  b.setAttribute("tabindex", "0");
+  b.setAttribute("aria-label", b.dataset.label);
+  b.setAttribute("aria-pressed", "false");
+
+  b.appendChild(el("circle", {class:"halo", cx:x, cy:y + 28, r:52, fill:"url(#halo)"}));
+
+  const swing = el("g", {class:"swing"});
+  swing.style.transformOrigin = x + "px " + y + "px";
+  const shape = el("g", {transform:"translate(" + x + " " + y + ")"});
+  shape.appendChild(el("circle", {cx:2, cy:47, r:2.6, fill:"#e3bd63"}));
+  shape.appendChild(el("use", {href:"#bellShape", fill:"url(#petalFill)", stroke:"#6f827a", "stroke-width":"1.15"}));
+  shape.appendChild(el("use", {class:"warm", href:"#bellShape", fill:"#fff3d3", stroke:"#b89a55", "stroke-width":"1"}));
+  shape.appendChild(el("path", {d:"M-9 9C-15 19-14 31-18 38M8 12C13 22 11 33 14 39", fill:"none", stroke:"#a9bbb5", "stroke-width":".9", "stroke-linecap":"round"}));
+  shape.appendChild(el("path", {d:"M-5 0Q0-4 5 0Q0 4-5 0Z", fill:"#86a58c"}));
+  swing.appendChild(shape);
+  b.appendChild(swing);
+
+  b.appendChild(el("circle", {class:"focus", cx:x, cy:y + 27, r:34}));
+  b.appendChild(el("circle", {cx:x, cy:y + 27, r:32, fill:"transparent"}));  // зона касания
+
+  b.addEventListener("click", () => touch(b));
+  b.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); touch(b); }
+  });
+});
+
+bells[1].classList.add("call");
+
+const hints = ["", "Слышишь? Тронь остальные", "Ещё четыре", "Ещё три", "Ещё два", "Остался один", "А теперь — для тебя"];
+const lit = new Set();
+let finished = false;
+
+function say(text){
+  const h = $(".hint");
+  h.classList.add("fade");
+  setTimeout(() => { h.textContent = text; h.classList.remove("fade"); }, calm ? 0 : 250);
+}
+
+function ringVisual(b){
+  b.classList.remove("ring", "call");
+  void b.getBoundingClientRect();   // перезапуск анимации
+  b.classList.add("ring");
+}
+
+function touch(b){
+  ringVisual(b);
+  tone(+b.dataset.note);
+  if (lit.has(b)) return;
+  lit.add(b);
+  b.classList.add("lit");
+  b.setAttribute("aria-pressed", "true");
+  say(hints[lit.size]);
+
+  if (lit.size < bells.length){
+    const next = bells.find(x => !lit.has(x));
+    setTimeout(() => { if (!lit.has(next)) next.classList.add("call"); }, 1800);
+  } else if (!finished){
+    finished = true;
+    setTimeout(() => melody(reveal), 1300);
+  }
+}
+
+/* мелодия: [номер колокольчика, момент в секундах] */
+const TUNE = [[2,0],[3,.38],[4,.76],[5,1.14],[3,1.72],[4,2.1],[5,2.48]];
+let playing = false;
+function melody(done){
+  if (playing) return;
+  playing = true;
+  TUNE.forEach(([i, at]) => {
+    tone(+bells[i].dataset.note, at, 2.4, .22);
+    setTimeout(() => ringVisual(bells[i]), at * 1000);
+  });
+  [261.63, 329.63, 392.00].forEach(f => tone(f, 2.48, 3.6, .1));
+  setTimeout(() => { playing = false; if (done) done(); }, 3600);
+}
+
+function reveal(){
+  const after = $("#after");
+  after.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    after.classList.add("shown");
+    $("#letter").scrollIntoView({behavior: calm ? "auto" : "smooth", block:"start"});
+    $("#title").focus({preventScroll:true});
+    $("#letter").classList.add("shown");
+    say("Письмо — ниже");
+  }));
+}
+
+$("#again").addEventListener("click", () => melody());
+
+$(".sound").addEventListener("click", e => {
+  soundOn = !soundOn;
+  e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+  if (ctx) master.gain.value = soundOn ? .55 : 0;
+});
+</script>
+
+<noscript>
+  <p style="text-align:center;padding:24px">Поздравляю с выступлением! Чтобы услышать колокольчики, включи JavaScript.</p>
+</noscript>
+</body>
+</html>
